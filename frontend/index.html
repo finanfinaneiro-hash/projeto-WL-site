@@ -1,0 +1,1507 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WL — Painel Financeiro e Operacional</title>
+  <style>
+    :root {
+      --wl-azul: #2b83d4;
+      --wl-azul-escuro: #1b60a3;
+      --wl-azul-suave: #eef6fd;
+      --fundo: #f4f7fb;
+      --card: #ffffff;
+      --texto: #162436;
+      --texto-suave: #5b6d82;
+      --borda: #dde6f0;
+      --verde: #14865b;
+      --verde-bg: #e7f6f0;
+      --vermelho: #c63636;
+      --vermelho-bg: #fdecec;
+      --sombra: 0 6px 20px rgba(22, 36, 54, 0.06);
+      --raio: 12px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--fundo);
+      color: var(--texto);
+    }
+
+    .overlay-login {
+      position: fixed;
+      inset: 0;
+      background: rgba(22, 36, 54, 0.72);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      padding: 16px;
+    }
+
+    .overlay-login.oculto {
+      display: none;
+    }
+
+    .caixa-login {
+      width: 100%;
+      max-width: 380px;
+      background: var(--card);
+      border: 1px solid var(--borda);
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 18px 40px rgba(22, 36, 54, 0.25);
+    }
+
+    .caixa-login h2 {
+      margin: 0 0 6px;
+      font-size: 18px;
+      color: var(--wl-azul-escuro);
+    }
+
+    .caixa-login p {
+      margin: 0 0 16px;
+      font-size: 13px;
+      color: var(--texto-suave);
+    }
+
+    .campo-login {
+      margin-bottom: 12px;
+    }
+
+    .campo-login label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--texto);
+    }
+
+    .campo-login input {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--borda);
+      border-radius: 8px;
+      font-size: 14px;
+    }
+
+    .erro-login {
+      color: var(--vermelho);
+      background: var(--vermelho-bg);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--borda);
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .marca-wl {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .marca-wl .titulo {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--wl-azul-escuro);
+    }
+
+    .marca-wl .subtitulo {
+      font-size: 12px;
+      color: var(--texto-suave);
+    }
+
+    .controles-topo {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      border: 1px solid var(--borda);
+      background: var(--card);
+      color: var(--texto);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover { background: var(--wl-azul-suave); border-color: var(--wl-azul); }
+    .btn-primario {
+      background: var(--wl-azul);
+      color: #fff;
+      border-color: var(--wl-azul);
+    }
+    .btn-primario:hover { background: var(--wl-azul-escuro); }
+
+    .container {
+      max-width: 1340px;
+      margin: 0 auto;
+      padding: 20px 24px 48px;
+    }
+
+    .abas {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .aba {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--borda);
+      background: var(--card);
+      color: var(--texto-suave);
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .aba.ativa {
+      background: var(--wl-azul);
+      color: #fff;
+      border-color: var(--wl-azul);
+    }
+
+    .badge-cont {
+      background: rgba(22, 36, 54, 0.08);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+    }
+
+    .aba.ativa .badge-cont {
+      background: rgba(255, 255, 255, 0.22);
+      color: #fff;
+    }
+
+    .painel-filtros {
+      background: var(--card);
+      border: 1px solid var(--borda);
+      border-radius: var(--raio);
+      padding: 16px;
+      margin-bottom: 20px;
+      box-shadow: var(--sombra);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .meses-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .btn-mes {
+      padding: 6px 11px;
+      border-radius: 7px;
+      border: 1px solid var(--borda);
+      background: #f8fbff;
+      color: var(--texto);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-mes.ativo {
+      background: var(--wl-azul);
+      color: #fff;
+      border-color: var(--wl-azul);
+    }
+
+    .linha-busca {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .input-busca {
+      flex: 1;
+      min-width: 240px;
+      padding: 9px 12px;
+      border: 1px solid var(--borda);
+      border-radius: 8px;
+      font-size: 14px;
+    }
+
+    .chips-bases {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip-base {
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: #eef2f6;
+      color: var(--texto-suave);
+      font-weight: 600;
+    }
+
+    .chip-base.carregada {
+      background: var(--verde-bg);
+      color: var(--verde);
+    }
+
+    .status-linha {
+      font-size: 12px;
+      color: var(--texto-suave);
+    }
+
+    .grid-kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--borda);
+      border-left: 4px solid var(--wl-azul);
+      border-radius: var(--raio);
+      padding: 16px;
+      box-shadow: var(--sombra);
+    }
+
+    .kpi-card.verde { border-left-color: var(--verde); }
+    .kpi-card.vermelho { border-left-color: var(--vermelho); }
+
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--texto-suave);
+      letter-spacing: 0.4px;
+    }
+
+    .kpi-valor {
+      font-size: 22px;
+      font-weight: 800;
+      margin: 6px 0 4px;
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--texto-suave);
+    }
+
+    .secao {
+      background: var(--card);
+      border: 1px solid var(--borda);
+      border-radius: var(--raio);
+      padding: 18px;
+      margin-bottom: 20px;
+      box-shadow: var(--sombra);
+    }
+
+    .secao h3 {
+      margin: 0 0 4px;
+      font-size: 16px;
+    }
+
+    .secao .desc {
+      margin: 0 0 14px;
+      font-size: 13px;
+      color: var(--texto-suave);
+    }
+
+    .lista-ranking {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .item-ranking {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      background: #f8fbff;
+      border: 1px solid var(--borda);
+      font-size: 13px;
+    }
+
+    .item-ranking .pos {
+      font-weight: 800;
+      color: var(--wl-azul-escuro);
+      margin-right: 6px;
+    }
+
+    .item-ranking .nome {
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .item-ranking .val {
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .bot-box {
+      border: 1px solid #c7def5;
+      background: linear-gradient(180deg, #f6faff 0%, #ffffff 100%);
+      border-radius: var(--raio);
+      padding: 18px;
+      margin-bottom: 20px;
+      box-shadow: var(--sombra);
+    }
+
+    .bot-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .bot-tag {
+      display: inline-block;
+      background: var(--wl-azul);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .bot-lista {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .barra-item {
+      margin-bottom: 10px;
+    }
+
+    .barra-topo {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      gap: 12px;
+    }
+
+    .barra-trilha {
+      height: 10px;
+      background: #e9eff6;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .barra-preenchimento {
+      height: 100%;
+      background: var(--wl-azul);
+      border-radius: 999px;
+    }
+
+    .barra-preenchimento.marca {
+      background: var(--wl-azul-escuro);
+    }
+
+    .tabela-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--borda);
+      text-align: left;
+    }
+
+    th {
+      background: #f8fbff;
+      color: var(--texto-suave);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .vazio {
+      text-align: center;
+      padding: 20px;
+      color: var(--texto-suave);
+      border: 1px dashed var(--borda);
+      border-radius: 10px;
+      font-size: 13px;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--wl-azul-suave);
+      color: var(--wl-azul-escuro);
+    }
+
+    .pill.dev, .pill.ab {
+      background: var(--vermelho-bg);
+      color: var(--vermelho);
+    }
+
+    .pill.ped, .pill.bx {
+      background: var(--verde-bg);
+      color: var(--verde);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="marca-wl">
+      <img src="./assets/logo-wl.png" alt="Logo WL" style="height:36px; width:auto; object-fit:contain;" onerror="this.style.display='none'" />
+      <div>
+        <div class="titulo">WL • Controle Financeiro & Operacional</div>
+        <div class="subtitulo">Atualização automática pela pasta de relatórios e análise por visão</div>
+      </div>
+    </div>
+
+    <div class="controles-topo">
+      <input type="file" id="input-arquivo" accept=".csv,.xlsx,.json" style="display:none" />
+      <button class="btn btn-primario" id="btn-upload">Importar CSV / XLSX / JSON</button>
+      <button class="btn" id="btn-sync-agora">Sincronizar Agora</button>
+      <button class="btn" id="btn-toggle-sync">Auto-Sync: ON</button>
+      <button class="btn" id="btn-limpar">Limpar bases</button>
+      <button class="btn" id="btn-sair">Sair</button>
+    </div>
+  </header>
+
+  <div class="overlay-login" id="overlay-login">
+    <form class="caixa-login" id="form-login">
+      <h2>Acesso Restrito • WL</h2>
+      <p>Informe suas credenciais para acessar o painel financeiro e operacional.</p>
+      <div class="erro-login" id="erro-login"></div>
+      <div class="campo-login">
+        <label for="login-usuario">Usuário</label>
+        <input type="text" id="login-usuario" autocomplete="username" required />
+      </div>
+      <div class="campo-login">
+        <label for="login-senha">Senha</label>
+        <input type="password" id="login-senha" autocomplete="current-password" required />
+      </div>
+      <button type="submit" class="btn btn-primario" style="width:100%">Entrar</button>
+    </form>
+  </div>
+
+  <main class="container">
+    <nav class="abas" id="abas">
+      <button class="aba ativa" data-aba="geral">Resumo Geral <span class="badge-cont" id="badge-geral">0</span></button>
+      <button class="aba" data-aba="produtos">Vendas por Produtos (SKUs) <span class="badge-cont" id="badge-produtos">0</span></button>
+      <button class="aba" data-aba="vendedores">Vendas por Vendedor <span class="badge-cont" id="badge-vendedores">0</span></button>
+      <button class="aba" data-aba="inadimplencia">Inadimplência <span class="badge-cont" id="badge-inadimplencia">0</span></button>
+    </nav>
+
+    <section class="painel-filtros">
+      <div class="meses-bar" id="meses-bar"></div>
+      <div class="linha-busca">
+        <input type="text" id="input-busca" class="input-busca" placeholder="Pesquisar SKU, marca, vendedor, cliente, situação ou documento..." />
+        <button class="btn" id="btn-limpar-filtros">Resetar filtros</button>
+      </div>
+      <div class="chips-bases" id="chips-bases"></div>
+      <div class="status-linha" id="status-ultimo-arquivo">Aguardando login e sincronização automática...</div>
+      <div class="status-linha" id="status-resumo-visao"></div>
+    </section>
+
+    <div id="conteudo-visao"></div>
+  </main>
+
+  <script>
+    const MESES = [
+      { key: "", label: "Todos os meses" },
+      { key: "01", label: "Jan" }, { key: "02", label: "Fev" }, { key: "03", label: "Mar" },
+      { key: "04", label: "Abr" }, { key: "05", label: "Mai" }, { key: "06", label: "Jun" },
+      { key: "07", label: "Jul" }, { key: "08", label: "Ago" }, { key: "09", label: "Set" },
+      { key: "10", label: "Out" }, { key: "11", label: "Nov" }, { key: "12", label: "Dez" },
+    ];
+
+    const MAPA_MESES_PT = {
+      jan: "01", janeiro: "01",
+      fev: "02", fevereiro: "02",
+      mar: "03", marco: "03", "março": "03",
+      abr: "04", abril: "04",
+      mai: "05", maio: "05",
+      jun: "06", junho: "06",
+      jul: "07", julho: "07",
+      ago: "08", agosto: "08",
+      set: "09", setembro: "09",
+      out: "10", outubro: "10",
+      nov: "11", novembro: "11",
+      dez: "12", dezembro: "12",
+    };
+
+    const estado = {
+      abaAtiva: "geral",
+      mesFiltro: "",
+      busca: "",
+      filtroInadSit: "TODOS",
+      filtroVendedorDoc: "TODOS",
+      autoSyncAtivo: true,
+      ultimaAssinaturaSync: null,
+      ultimoArquivoTexto: "Nenhuma base carregada ainda.",
+      relatoriosPorTipo: {
+        geral: null,
+        produtos: null,
+        vendedores: null,
+        inadimplencia: null,
+      },
+    };
+
+    const overlayLogin = document.getElementById("overlay-login");
+    const formLogin = document.getElementById("form-login");
+    const erroLogin = document.getElementById("erro-login");
+
+    function exibirTelaLogin(mensagemErro = "") {
+      overlayLogin.classList.remove("oculto");
+      if (mensagemErro) {
+        erroLogin.textContent = mensagemErro;
+        erroLogin.style.display = "block";
+      } else {
+        erroLogin.textContent = "";
+        erroLogin.style.display = "none";
+      }
+    }
+
+    function ocultarTelaLogin() {
+      overlayLogin.classList.add("oculto");
+      erroLogin.textContent = "";
+      erroLogin.style.display = "none";
+    }
+
+    function parseValorNumero(val) {
+      if (typeof val === "number") return Number.isFinite(val) ? val : 0;
+      if (val === null || val === undefined) return 0;
+      let s = String(val).trim();
+      if (!s || s === "-" || s === "—" || /^#+$/.test(s)) return 0;
+      s = s.replace(/^R\$\s*/i, "").trim();
+      if (s.includes(",") && s.includes(".")) {
+        s = s.replace(/\./g, "").replace(",", ".");
+      } else if (s.includes(",")) {
+        s = s.replace(",", ".");
+      } else if (/^\d{1,3}(\.\d{3})+$/.test(s)) {
+        s = s.replace(/\./g, "");
+      }
+      const n = Number(s);
+      return Number.isFinite(n) ? n : 0;
+    }
+
+    function formatarMoeda(valor) {
+      return Number(valor || 0).toLocaleString("pt-BR", {
+        style: "currency",
+        currency: "BRL",
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      });
+    }
+
+    function extrairMarcaItem(item) {
+      if (item.marca && String(item.marca).trim()) {
+        return String(item.marca).trim();
+      }
+      const cat = String(item.categoria || "").trim();
+      if (/^marca:\s*/i.test(cat)) {
+        return cat.replace(/^marca:\s*/i, "").trim();
+      }
+      return "Sem marca";
+    }
+
+    function extrairNomeCliente(item) {
+      const desc = String(item.descricao || "").trim();
+      if (!desc) return "";
+      const primeira = desc.split(" - ")[0].trim();
+      if (!primeira || /^(total geral|total|item|sem descrição)$/i.test(primeira)) return "";
+      return primeira;
+    }
+
+    function extrairNomeVendedor(item) {
+      const descStr = String(item.descricao || "").trim();
+      const catStr = String(item.categoria || "").trim();
+      if (descStr.includes(" | ")) {
+        return (descStr.split(" | ")[1] || descStr.split(" | ")[0]).trim();
+      }
+      if (descStr && descStr.toLowerCase() !== "vendas_vendedor") {
+        return descStr;
+      }
+      if (catStr && catStr.toLowerCase() !== "vendas_vendedor") {
+        return catStr.replace(/^Vendedor:\s*/i, "").trim();
+      }
+      return "Sem vendedor";
+    }
+
+    function normalizarLancamento(item, idx = 0) {
+      const hoje = new Date();
+      const mesAtualPad = String(hoje.getMonth() + 1).padStart(2, "0");
+      const anoAtual = String(hoje.getFullYear());
+
+      const dataStr = String(item.data || "").trim();
+      let dataIso = dataStr || `${anoAtual}-${mesAtualPad}-01`;
+      let mesKey = mesAtualPad;
+      let dataBr = dataStr || `${mesAtualPad}/${anoAtual}`;
+
+      const matchIso = dataStr.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+      const matchBr = dataStr.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+      const matchMesAnoNum = dataStr.match(/^(\d{1,2})[-/](\d{2,4})$/);
+      const matchAnoMesNum = dataStr.match(/^(\d{4})[-/](\d{1,2})$/);
+      const matchMesNome = dataStr
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .match(/^([a-z]+)[-/\s]+(\d{2,4})$/);
+
+      if (matchIso) {
+        const ano = matchIso[1];
+        const mes = matchIso[2].padStart(2, "0");
+        const dia = matchIso[3].padStart(2, "0");
+        dataIso = `${ano}-${mes}-${dia}`;
+        mesKey = mes;
+        dataBr = `${dia}/${mes}/${ano}`;
+      } else if (matchBr) {
+        const dia = matchBr[1].padStart(2, "0");
+        const mes = matchBr[2].padStart(2, "0");
+        const ano = matchBr[3];
+        mesKey = mes;
+        dataIso = `${ano}-${mes}-${dia}`;
+        dataBr = `${dia}/${mes}/${ano}`;
+      } else if (matchMesAnoNum) {
+        const mes = matchMesAnoNum[1].padStart(2, "0");
+        const anoRaw = matchMesAnoNum[2];
+        const ano = anoRaw.length === 2 ? `20${anoRaw}` : anoRaw;
+        mesKey = mes;
+        dataIso = `${ano}-${mes}-01`;
+        dataBr = `${mes}/${ano}`;
+      } else if (matchAnoMesNum) {
+        const ano = matchAnoMesNum[1];
+        const mes = matchAnoMesNum[2].padStart(2, "0");
+        mesKey = mes;
+        dataIso = `${ano}-${mes}-01`;
+        dataBr = `${mes}/${ano}`;
+      } else if (matchMesNome && MAPA_MESES_PT[matchMesNome[1]]) {
+        const mes = MAPA_MESES_PT[matchMesNome[1]];
+        const anoRaw = matchMesNome[2];
+        const ano = anoRaw.length === 2 ? `20${anoRaw}` : anoRaw;
+        mesKey = mes;
+        dataIso = `${ano}-${mes}-01`;
+        dataBr = `${matchMesNome[1]}/${ano}`;
+      }
+
+      const valor = parseValorNumero(
+        item.valor ?? item.valor_liquido ?? item.saldo_devedor ?? item.valor_documento ?? 0
+      );
+      const tipoDoc = String(item.tipo_documento || item.tipo || item.situacao || "")
+        .trim()
+        .toUpperCase();
+
+      const itemNorm = {
+        linha: item.linha ?? idx + 1,
+        data: dataIso,
+        dataBr,
+        mesKey,
+        descricao: String(item.descricao || item.produto || item.vendedor || item.nome || "").trim(),
+        categoria: String(item.categoria || "Geral").trim(),
+        marca: String(item.marca || "").trim(),
+        tipo_documento: tipoDoc,
+        valor,
+      };
+      itemNorm.marca = extrairMarcaItem(itemNorm);
+      return itemNorm;
+    }
+
+    function mapearTipoParaAba(tipoRelatorio) {
+      const t = String(tipoRelatorio || "").toLowerCase();
+      if (t.includes("produto") || t.includes("sku")) return "produtos";
+      if (t.includes("vendedor") || t.includes("meta")) return "vendedores";
+      if (t.includes("receber") || t.includes("inadimpl")) return "inadimplencia";
+      return "geral";
+    }
+
+    function filtrarLista(lista, tipoBase) {
+      const termo = estado.busca.trim().toLowerCase();
+      return (lista || []).filter((item) => {
+        if (estado.mesFiltro && item.mesKey !== estado.mesFiltro) return false;
+        if (tipoBase === "inadimplencia" && estado.filtroInadSit !== "TODOS") {
+          if (item.tipo_documento !== estado.filtroInadSit) return false;
+        }
+        if (tipoBase === "vendedores" && estado.filtroVendedorDoc !== "TODOS") {
+          if (item.tipo_documento !== estado.filtroVendedorDoc) return false;
+        }
+        if (termo) {
+          const alvo = `${item.descricao} ${item.categoria} ${item.marca || ""} ${item.tipo_documento} ${item.dataBr}`.toLowerCase();
+          if (!alvo.includes(termo)) return false;
+        }
+        return true;
+      });
+    }
+
+    function calcularTotaisImportacaoInadimplencia(lista) {
+      let todos = 0, ab = 0, bx = 0;
+      for (const item of lista || []) {
+        const v = Number(item.valor || 0);
+        todos += v;
+        if (item.tipo_documento === "AB") ab += v;
+        if (item.tipo_documento === "BX") bx += v;
+      }
+      return { TODOS: todos, AB: ab, BX: bx };
+    }
+
+    function aplicarPayloadNoEstado(payload, nomeFallback = "Arquivo") {
+      const tipoAba = mapearTipoParaAba(payload.tipo_relatorio);
+      const validosRaw = Array.isArray(payload.validos)
+        ? payload.validos
+        : Array.isArray(payload.lancamentos)
+        ? payload.lancamentos
+        : [];
+
+      const normalizados = validosRaw
+        .map((item, i) => normalizarLancamento(item, i))
+        .filter((item) => (tipoAba === "inadimplencia" ? Boolean(extrairNomeCliente(item)) : true));
+
+      const totaisInad =
+        tipoAba === "inadimplencia" ? calcularTotaisImportacaoInadimplencia(normalizados) : null;
+
+      estado.relatoriosPorTipo[tipoAba] = {
+        nomeArquivo: payload.arquivo || nomeFallback,
+        lancamentos: normalizados,
+        erros: Array.isArray(payload.erros) ? payload.erros : [],
+        duplicatas: Array.isArray(payload.duplicatas) ? payload.duplicatas : [],
+        ...(tipoAba === "inadimplencia"
+          ? { totalImportado: totaisInad.TODOS, totalImportadoPorSit: totaisInad }
+          : {}),
+      };
+
+      estado.abaAtiva = tipoAba;
+      estado.ultimoArquivoTexto = `Último arquivo processado: ${payload.arquivo || nomeFallback} (${tipoAba})`;
+      renderizarTudo();
+    }
+
+    async function enviarArquivoServidor(file) {
+      const ext = (file.name.split(".").pop() || "").toLowerCase();
+      if (ext === "json") {
+        const txt = await file.text();
+        const data = JSON.parse(txt);
+        aplicarPayloadNoEstado(data, file.name);
+        return;
+      }
+
+      const form = new FormData();
+      form.append("arquivo", file);
+      const resp = await fetch("/api/upload", { method: "POST", body: form });
+      if (resp.status === 401) {
+        exibirTelaLogin("Sessão expirada. Faça login novamente.");
+        return;
+      }
+      const data = await resp.json();
+      if (!resp.ok || data.sucesso === false) {
+        alert(data.erro_fatal || "Erro ao processar arquivo.");
+        return;
+      }
+      aplicarPayloadNoEstado(data, file.name);
+    }
+
+    async function verificarAtualizacaoPastaRede(forcar = false) {
+      if (!estado.autoSyncAtivo && !forcar) return;
+      try {
+        const resp = await fetch("/api/auto-sync", { cache: "no-store" });
+        if (resp.status === 401) {
+          exibirTelaLogin("Faça login para acessar a sincronização automática.");
+          return;
+        }
+        if (!resp.ok) return;
+        const data = await resp.json();
+        if (!data.sucesso) {
+          if (data.erro) {
+            document.getElementById("status-ultimo-arquivo").textContent = `Auto-sync: ${data.erro}`;
+          }
+          return;
+        }
+        if (!forcar && (!data.assinatura || data.assinatura === estado.ultimaAssinaturaSync)) {
+          return;
+        }
+        estado.ultimaAssinaturaSync = data.assinatura;
+        const bases = data.bases || {};
+        for (const tipo of ["produtos", "vendedores", "inadimplencia", "geral"]) {
+          const b = bases[tipo];
+          if (!b) continue;
+          const validosRaw = Array.isArray(b.validos) ? b.validos : Array.isArray(b.lancamentos) ? b.lancamentos : [];
+          const normalizados = validosRaw
+            .map((item, i) => normalizarLancamento(item, i))
+            .filter((item) => (tipo === "inadimplencia" ? Boolean(extrairNomeCliente(item)) : true));
+          const totaisInad = tipo === "inadimplencia" ? calcularTotaisImportacaoInadimplencia(normalizados) : null;
+          estado.relatoriosPorTipo[tipo] = {
+            nomeArquivo: b.arquivo || tipo,
+            lancamentos: normalizados,
+            erros: Array.isArray(b.erros) ? b.erros : [],
+            duplicatas: Array.isArray(b.duplicatas) ? b.duplicatas : [],
+            ...(tipo === "inadimplencia"
+              ? { totalImportado: totaisInad.TODOS, totalImportadoPorSit: totaisInad }
+              : {}),
+          };
+        }
+        estado.ultimoArquivoTexto = `Auto-sync ativo em "${data.pasta}" (${data.total_arquivos_na_pasta} arquivo(s))`;
+        renderizarTudo();
+      } catch (_) {}
+    }
+
+    async function checarSessao() {
+      try {
+        const resp = await fetch("/api/sessao", { cache: "no-store" });
+        const data = await resp.json();
+        if (data.autenticado) {
+          ocultarTelaLogin();
+          verificarAtualizacaoPastaRede(true);
+        } else {
+          exibirTelaLogin();
+        }
+      } catch (_) {
+        exibirTelaLogin();
+      }
+    }
+
+    function renderizarMeses() {
+      const bar = document.getElementById("meses-bar");
+      bar.innerHTML = "";
+      for (const m of MESES) {
+        const btn = document.createElement("button");
+        btn.className = `btn-mes ${estado.mesFiltro === m.key ? "ativo" : ""}`;
+        btn.textContent = m.label;
+        btn.onclick = () => {
+          estado.mesFiltro = m.key;
+          renderizarTudo();
+        };
+        bar.appendChild(btn);
+      }
+    }
+
+    function renderizarChipsBases() {
+      const labels = {
+        geral: "Geral",
+        produtos: "Produtos",
+        vendedores: "Vendedores",
+        inadimplencia: "Inadimplência",
+      };
+      const wrap = document.getElementById("chips-bases");
+      wrap.innerHTML = "";
+      for (const chave of ["produtos", "vendedores", "inadimplencia", "geral"]) {
+        const base = estado.relatoriosPorTipo[chave];
+        const span = document.createElement("span");
+        span.className = `chip-base ${base ? "carregada" : ""}`;
+        span.textContent = base
+          ? `${labels[chave]}: ${base.nomeArquivo} (${base.lancamentos.length})`
+          : `${labels[chave]}: vazio`;
+        wrap.appendChild(span);
+      }
+
+      const totalRegistros = Object.values(estado.relatoriosPorTipo)
+        .filter(Boolean)
+        .reduce((acc, b) => acc + b.lancamentos.length, 0);
+
+      document.getElementById("status-ultimo-arquivo").textContent = estado.ultimoArquivoTexto;
+      document.getElementById("status-resumo-visao").textContent =
+        `Exibindo aba ${estado.abaAtiva} (${totalRegistros} registros nas bases)`;
+
+      for (const chave of ["geral", "produtos", "vendedores", "inadimplencia"]) {
+        const qtdFiltrada = filtrarLista(estado.relatoriosPorTipo[chave]?.lancamentos || [], chave).length;
+        document.getElementById(`badge-${chave}`).textContent = qtdFiltrada;
+      }
+
+      document.querySelectorAll(".aba").forEach((el) => {
+        el.classList.toggle("ativa", el.dataset.aba === estado.abaAtiva);
+      });
+    }
+
+    function calcularMetricasResumoGeral() {
+      const listaProd = filtrarLista(estado.relatoriosPorTipo.produtos?.lancamentos || [], "produtos");
+      const listaVend = filtrarLista(estado.relatoriosPorTipo.vendedores?.lancamentos || [], "vendedores");
+      const listaInad = filtrarLista(estado.relatoriosPorTipo.inadimplencia?.lancamentos || [], "inadimplencia");
+
+      const mapaSku = new Map();
+      const mapaMarca = new Map();
+      let totalProdutos = 0;
+
+      for (const item of listaProd) {
+        const v = Number(item.valor || 0);
+        totalProdutos += v;
+        const sku = item.descricao || "Sem descrição";
+        mapaSku.set(sku, (mapaSku.get(sku) || 0) + v);
+        const marca = extrairMarcaItem(item);
+        mapaMarca.set(marca, (mapaMarca.get(marca) || 0) + v);
+      }
+
+      const skusOrdenados = [...mapaSku.entries()].sort((a, b) => b[1] - a[1]);
+      const meta80 = totalProdutos * 0.8;
+      let acumulado80 = 0;
+      let qtdSkus80 = 0;
+      for (const [, val] of skusOrdenados) {
+        if (totalProdutos <= 0 || val <= 0) break;
+        acumulado80 += val;
+        qtdSkus80 += 1;
+        if (acumulado80 >= meta80) break;
+      }
+
+      const top5Marcas = [...mapaMarca.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
+
+      const mapaVend = new Map();
+      let totalVendedores = 0;
+      for (const item of listaVend) {
+        const v = Number(item.valor || 0);
+        totalVendedores += v;
+        const nomeVend = extrairNomeVendedor(item);
+        mapaVend.set(nomeVend, (mapaVend.get(nomeVend) || 0) + v);
+      }
+      const top3Vendedores = [...mapaVend.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3);
+
+      const mapaInad = new Map();
+      let totalInad = 0;
+      for (const item of listaInad) {
+        const v = Number(item.valor || 0);
+        totalInad += v;
+        const cli = extrairNomeCliente(item) || item.descricao || "Sem cliente";
+        mapaInad.set(cli, (mapaInad.get(cli) || 0) + v);
+      }
+      const top3Inadimplentes = [...mapaInad.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3);
+
+      return {
+        temBaseProdutos: Boolean(estado.relatoriosPorTipo.produtos),
+        temBaseVendedores: Boolean(estado.relatoriosPorTipo.vendedores),
+        temBaseInadimplencia: Boolean(estado.relatoriosPorTipo.inadimplencia),
+        qtdFiltradaProd: listaProd.length,
+        qtdFiltradaVend: listaVend.length,
+        qtdFiltradaInad: listaInad.length,
+        totalProdutos,
+        totalSkusUnicos: skusOrdenados.length,
+        qtdSkus80,
+        acumulado80,
+        pctSkus80SobreTotal:
+          skusOrdenados.length > 0 ? ((qtdSkus80 / skusOrdenados.length) * 100).toFixed(1) : "0.0",
+        top5Marcas,
+        totalVendedores,
+        top3Vendedores,
+        totalInad,
+        top3Inadimplentes,
+      };
+    }
+
+    function renderizarRankingLista(itens, rotuloVazio, totalReferencia = 0) {
+      if (!itens.length) {
+        return `<div class="vazio">${rotuloVazio}</div>`;
+      }
+      return `<ul class="lista-ranking">${itens.map(([nome, val], idx) => {
+        const pct = totalReferencia > 0 ? ` (${((val / totalReferencia) * 100).toFixed(1)}%)` : "";
+        return `
+          <li class="item-ranking">
+            <span class="nome"><span class="pos">#${idx + 1}</span>${nome}</span>
+            <span class="val">${formatarMoeda(val)}${pct}</span>
+          </li>`;
+      }).join("")}</ul>`;
+    }
+
+    function gerarSugestoesBot(m) {
+      const sugestoes = [];
+
+      if (m.temBaseProdutos && m.qtdFiltradaProd > 0 && m.totalProdutos > 0) {
+        sugestoes.push(
+          `<strong>Curva de faturamento (80%):</strong> ${m.qtdSkus80} de ${m.totalSkusUnicos} SKUs (${m.pctSkus80SobreTotal}%) concentram ${formatarMoeda(m.acumulado80)} do faturamento de produtos (${formatarMoeda(m.totalProdutos)}). Sugestão: priorizar estoque de segurança, disponibilidade e margem desses SKUs principais no filtro atual.`
+        );
+        if (m.top5Marcas.length > 0) {
+          const [marcaTop, valTop] = m.top5Marcas[0];
+          const pctMarcaTop = ((valTop / m.totalProdutos) * 100).toFixed(1);
+          sugestoes.push(
+            `<strong>Concentração por marca:</strong> A marca líder no filtro atual é <strong>${marcaTop}</strong> com ${formatarMoeda(valTop)} (${pctMarcaTop}% do total de produtos). Sugestão: acompanhar condições comerciais, giro e prazos de reposição com as marcas do Top 5.`
+          );
+        }
+      } else {
+        sugestoes.push(
+          `<strong>Produtos / SKUs:</strong> Sem dados de produtos no filtro atual para calcular SKUs dos 80% ou Top 5 marcas.`
+        );
+      }
+
+      if (m.temBaseVendedores && m.qtdFiltradaVend > 0 && m.top3Vendedores.length > 0) {
+        const somaTop3Vend = m.top3Vendedores.reduce((acc, [, v]) => acc + v, 0);
+        const pctTop3 = m.totalVendedores > 0 ? ((somaTop3Vend / m.totalVendedores) * 100).toFixed(1) : "0.0";
+        const [vendTop, valVendTop] = m.top3Vendedores[0];
+        sugestoes.push(
+          `<strong>Desempenho comercial:</strong> O 1º lugar no filtro atual é <strong>${vendTop}</strong> (${formatarMoeda(valVendTop)}), e os Top 3 vendedores somam ${formatarMoeda(somaTop3Vend)} (${pctTop3}% do total da base de vendedores). Sugestão: replicar as práticas de conversão dos líderes com os demais vendedores e revisar devoluções quando houver.`
+        );
+      } else {
+        sugestoes.push(
+          `<strong>Vendedores:</strong> Sem dados de vendedores no filtro atual para exibir o Top 3.`
+        );
+      }
+
+      if (m.temBaseInadimplencia && m.qtdFiltradaInad > 0 && m.top3Inadimplentes.length > 0) {
+        const somaTop3Inad = m.top3Inadimplentes.reduce((acc, [, v]) => acc + v, 0);
+        const pctTop3Inad = m.totalInad > 0 ? ((somaTop3Inad / m.totalInad) * 100).toFixed(1) : "0.0";
+        sugestoes.push(
+          `<strong>Risco de crédito / Inadimplência:</strong> Os Top 3 clientes listados na base de inadimplência somam ${formatarMoeda(somaTop3Inad)} (${pctTop3Inad}% de ${formatarMoeda(m.totalInad)}). Sugestão: focar a régua de cobrança e negociação de recebíveis nesses maiores saldos e revisar limites de crédito conforme a situação dos títulos.`
+        );
+      } else {
+        sugestoes.push(
+          `<strong>Inadimplência:</strong> Sem títulos na base de inadimplência para o filtro atual.`
+        );
+      }
+
+      return sugestoes;
+    }
+
+    function renderizarGeral() {
+      const m = calcularMetricasResumoGeral();
+      const sugestoes = gerarSugestoesBot(m);
+      const textoFiltro = [
+        estado.mesFiltro ? `Mês ${estado.mesFiltro}` : "Todos os meses",
+        estado.busca.trim() ? `Busca "${estado.busca.trim()}"` : null,
+      ].filter(Boolean).join(" • ");
+
+      return `
+        <div class="grid-kpis">
+          <div class="kpi-card verde">
+            <div class="kpi-label">SKUs que Representam 80% do Faturamento</div>
+            <div class="kpi-valor">${m.qtdFiltradaProd > 0 && m.totalProdutos > 0 ? `${m.qtdSkus80} SKUs` : "—"}</div>
+            <div class="kpi-sub">${
+              m.qtdFiltradaProd > 0 && m.totalProdutos > 0
+                ? `${formatarMoeda(m.acumulado80)} de ${formatarMoeda(m.totalProdutos)} (${m.pctSkus80SobreTotal}% dos SKUs)`
+                : "Sem dados de produtos no filtro atual"
+            }</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-label">Faturamento de Produtos (Filtro)</div>
+            <div class="kpi-valor">${m.qtdFiltradaProd > 0 ? formatarMoeda(m.totalProdutos) : "—"}</div>
+            <div class="kpi-sub">${m.totalSkusUnicos} SKUs únicos • ${m.top5Marcas.length} marcas no Top 5</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-label">Total Vendedores (Filtro)</div>
+            <div class="kpi-valor">${m.qtdFiltradaVend > 0 ? formatarMoeda(m.totalVendedores) : "—"}</div>
+            <div class="kpi-sub">${m.qtdFiltradaVend} registro(s) de vendedor no filtro</div>
+          </div>
+
+          <div class="kpi-card vermelho">
+            <div class="kpi-label">Inadimplência / Receber (Filtro)</div>
+            <div class="kpi-valor">${m.qtdFiltradaInad > 0 ? formatarMoeda(m.totalInad) : "—"}</div>
+            <div class="kpi-sub">${m.qtdFiltradaInad} título(s) no filtro atual</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="secao">
+            <h3>Top 3 Vendedores</h3>
+            <p class="desc">Maiores valores na base de vendedores (${textoFiltro}).</p>
+            ${renderizarRankingLista(
+              m.top3Vendedores,
+              "Importe ou sincronize o relatório de vendedores para ver o Top 3.",
+              m.totalVendedores
+            )}
+          </div>
+
+          <div class="secao">
+            <h3>Top 3 Inadimplentes</h3>
+            <p class="desc">Maiores valores na base de inadimplência (${textoFiltro}).</p>
+            ${renderizarRankingLista(
+              m.top3Inadimplentes,
+              "Importe ou sincronize o relatório de contas a receber / inadimplência para ver o Top 3.",
+              m.totalInad
+            )}
+          </div>
+        </div>
+
+        <div class="secao">
+          <h3>Top 5 Marcas</h3>
+          <p class="desc">Marcas com maiores valores vendidos na base de produtos (${textoFiltro}).</p>
+          ${renderizarRankingLista(
+            m.top5Marcas,
+            "Importe ou sincronize o relatório de produtos com marca para ver o Top 5.",
+            m.totalProdutos
+          )}
+        </div>
+
+        <div class="bot-box">
+          <div class="bot-header">
+            <h3 style="margin:0">Bot de Análise e Sugestões • Resumo Geral</h3>
+            <span class="bot-tag">Análise dos Dados Exibidos</span>
+          </div>
+          <p class="desc" style="margin-bottom:10px">
+            Diagnóstico gerado exclusivamente a partir das bases carregadas e do filtro ativo (${textoFiltro}).
+          </p>
+          <ul class="bot-lista">
+            ${sugestoes.map((s) => `<li>${s}</li>`).join("")}
+          </ul>
+        </div>`;
+    }
+
+    function renderizarProdutos(lista) {
+      if (!lista.length) {
+        return `<div class="secao"><h3>Vendas por Produtos (SKUs)</h3><div class="vazio">Importe ou salve na pasta o relatório de vendas por produto para visualizar SKUs e marcas.</div></div>`;
+      }
+
+      let totalLiquido = 0;
+      const mapaSku = new Map();
+      const mapaMarca = new Map();
+
+      for (const item of lista) {
+        const v = Number(item.valor || 0);
+        totalLiquido += v;
+        const sku = item.descricao || "Sem descrição";
+        mapaSku.set(sku, (mapaSku.get(sku) || 0) + v);
+
+        const marca = extrairMarcaItem(item);
+        mapaMarca.set(marca, (mapaMarca.get(marca) || 0) + v);
+      }
+
+      const topSkus = [...mapaSku.entries()].sort((a, b) => b[1] - a[1]);
+      const topMarcas = [...mapaMarca.entries()].sort((a, b) => b[1] - a[1]);
+
+      const meta80 = totalLiquido * 0.8;
+      let acumulado80 = 0;
+      let qtdSkus80 = 0;
+      for (const [, val] of topSkus) {
+        if (totalLiquido <= 0 || val <= 0) break;
+        acumulado80 += val;
+        qtdSkus80 += 1;
+        if (acumulado80 >= meta80) break;
+      }
+
+      const skuLider = topSkus[0] || ["—", 0];
+      const marcaLider = topMarcas[0] || ["—", 0];
+      const maxSku = topSkus[0]?.[1] || 1;
+      const maxMarca = topMarcas[0]?.[1] || 1;
+
+      const barrasMarcasHtml = topMarcas.slice(0, 8).map(([marca, val]) => {
+        const pctBarra = Math.max(2, Math.round((val / maxMarca) * 100));
+        const pctTotal = totalLiquido > 0 ? ((val / totalLiquido) * 100).toFixed(1) : "0.0";
+        return `
+          <div class="barra-item">
+            <div class="barra-topo">
+              <span>${marca}</span>
+              <span>${formatarMoeda(val)} (${pctTotal}%)</span>
+            </div>
+            <div class="barra-trilha">
+              <div class="barra-preenchimento marca" style="width:${pctBarra}%"></div>
+            </div>
+          </div>`;
+      }).join("");
+
+      const barrasSkusHtml = topSkus.slice(0, 10).map(([sku, val]) => {
+        const pct = Math.max(2, Math.round((val / maxSku) * 100));
+        return `
+          <div class="barra-item">
+            <div class="barra-topo">
+              <span>${sku}</span>
+              <span>${formatarMoeda(val)}</span>
+            </div>
+            <div class="barra-trilha">
+              <div class="barra-preenchimento" style="width:${pct}%"></div>
+            </div>
+          </div>`;
+      }).join("");
+
+      const linhasTabela = topSkus.map(([sku, val]) => {
+        const itemRef = lista.find((x) => (x.descricao || "Sem descrição") === sku);
+        const marcaRef = itemRef ? extrairMarcaItem(itemRef) : "Sem marca";
+        return `<tr><td>${sku}</td><td>${marcaRef}</td><td>${formatarMoeda(val)}</td></tr>`;
+      }).join("");
+
+      return `
+        <div class="grid-kpis">
+          <div class="kpi-card verde">
+            <div class="kpi-label">Faturamento de SKUs</div>
+            <div class="kpi-valor">${formatarMoeda(totalLiquido)}</div>
+            <div class="kpi-sub">Total líquido no filtro atual</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">SKUs / Produtos Únicos</div>
+            <div class="kpi-valor">${topSkus.length}</div>
+            <div class="kpi-sub">Itens encontrados</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">SKUs nos 80% do Faturamento</div>
+            <div class="kpi-valor">${qtdSkus80} SKUs</div>
+            <div class="kpi-sub">${formatarMoeda(acumulado80)} acumulados</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">SKU Líder</div>
+            <div class="kpi-valor">${formatarMoeda(skuLider[1])}</div>
+            <div class="kpi-sub">${skuLider[0]}</div>
+          </div>
+          <div class="kpi-card verde">
+            <div class="kpi-label">Marca Líder (Maior Valor Vendido)</div>
+            <div class="kpi-valor">${formatarMoeda(marcaLider[1])}</div>
+            <div class="kpi-sub">${marcaLider[0]} (${topMarcas.length} marcas)</div>
+          </div>
+        </div>
+
+        <div class="secao">
+          <h3>Marcas com Maiores Valores Vendidos</h3>
+          <p class="desc">Ranking consolidado por marca de acordo com o valor líquido vendido no filtro selecionado.</p>
+          ${barrasMarcasHtml}
+        </div>
+
+        <div class="secao">
+          <h3>Top 10 SKUs que Mais Saem (por Valor)</h3>
+          <p class="desc">Ranking dos 10 produtos com maior faturamento líquido no período filtrado.</p>
+          ${barrasSkusHtml}
+        </div>
+
+        <div class="secao">
+          <h3>Ranking Detalhado de SKUs</h3>
+          <div class="tabela-wrap">
+            <table>
+              <thead><tr><th>Produto / SKU</th><th>Marca</th><th>Valor Líquido</th></tr></thead>
+              <tbody>${linhasTabela}</tbody>
+            </table>
+          </div>
+        </div>`;
+    }
+
+    function renderizarVendedores(lista) {
+      if (!lista.length) {
+        return `<div class="secao"><h3>Vendas por Vendedor</h3><div class="vazio">Nenhum lançamento de vendedor no filtro atual.</div></div>`;
+      }
+      const mapaVend = new Map();
+      let total = 0;
+      for (const item of lista) {
+        const nomeVend = extrairNomeVendedor(item);
+        const v = Number(item.valor || 0);
+        total += v;
+        mapaVend.set(nomeVend, (mapaVend.get(nomeVend) || 0) + v);
+      }
+      const ordenados = [...mapaVend.entries()].sort((a, b) => b[1] - a[1]);
+      const maxVal = ordenados[0]?.[1] || 1;
+      const barras = ordenados.slice(0, 12).map(([nome, val]) => `
+        <div class="barra-item">
+          <div class="barra-topo"><span>${nome}</span><span>${formatarMoeda(val)}</span></div>
+          <div class="barra-trilha"><div class="barra-preenchimento" style="width:${Math.max(2, Math.round((val / maxVal) * 100))}%"></div></div>
+        </div>`).join("");
+
+      const linhas = lista.map((it) => `
+        <tr>
+          <td>${it.dataBr}</td>
+          <td><span class="pill">${it.tipo_documento || "VENDA"}</span></td>
+          <td>${it.descricao}</td>
+          <td>${formatarMoeda(it.valor)}</td>
+        </tr>`).join("");
+
+      return `
+        <div class="grid-kpis">
+          <div class="kpi-card verde">
+            <div class="kpi-label">Total por Vendedor</div>
+            <div class="kpi-valor">${formatarMoeda(total)}</div>
+            <div class="kpi-sub">${ordenados.length} vendedores no filtro</div>
+          </div>
+        </div>
+        <div class="secao"><h3>Desempenho por Vendedor</h3>${barras}</div>
+        <div class="secao">
+          <h3>Lançamentos por Vendedor</h3>
+          <div class="tabela-wrap">
+            <table><thead><tr><th>Data</th><th>Tipo</th><th>Descrição</th><th>Valor</th></tr></thead><tbody>${linhas}</tbody></table>
+          </div>
+        </div>`;
+    }
+
+    function renderizarInadimplencia(lista) {
+      if (!lista.length) {
+        return `<div class="secao"><h3>Inadimplência</h3><div class="vazio">Nenhum título encontrado no filtro atual.</div></div>`;
+      }
+      let soma = 0;
+      const porCliente = new Map();
+      for (const item of lista) {
+        const v = Number(item.valor || 0);
+        soma += v;
+        const cli = extrairNomeCliente(item) || item.descricao;
+        porCliente.set(cli, (porCliente.get(cli) || 0) + v);
+      }
+      const topCli = [...porCliente.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10);
+      const maxCli = topCli[0]?.[1] || 1;
+      const barras = topCli.map(([cli, val]) => {
+        const pct = soma > 0 ? ((val / soma) * 100).toFixed(1) : "0.0";
+        return `
+          <div class="barra-item">
+            <div class="barra-topo"><span>${cli}</span><span>${formatarMoeda(val)} (${pct}%)</span></div>
+            <div class="barra-trilha"><div class="barra-preenchimento" style="width:${Math.max(2, Math.round((val / maxCli) * 100))}%"></div></div>
+          </div>`;
+      }).join("");
+
+      const linhas = lista.map((it) => `
+        <tr>
+          <td>${it.dataBr}</td>
+          <td><span class="pill ${it.tipo_documento === "AB" ? "ab" : "bx"}">${it.tipo_documento || "—"}</span></td>
+          <td>${it.descricao}</td>
+          <td>${formatarMoeda(it.valor)}</td>
+        </tr>`).join("");
+
+      return `
+        <div class="grid-kpis">
+          <div class="kpi-card vermelho">
+            <div class="kpi-label">Total Filtrado</div>
+            <div class="kpi-valor">${formatarMoeda(soma)}</div>
+            <div class="kpi-sub">${lista.length} títulos</div>
+          </div>
+        </div>
+        <div class="secao"><h3>Maiores Clientes / Títulos</h3>${barras}</div>
+        <div class="secao">
+          <h3>Títulos a Receber</h3>
+          <div class="tabela-wrap">
+            <table><thead><tr><th>Vencimento</th><th>Situação</th><th>Cliente / Documento</th><th>Valor</th></tr></thead><tbody>${linhas}</tbody></table>
+          </div>
+        </div>`;
+    }
+
+    function renderizarTudo() {
+      renderizarMeses();
+      renderizarChipsBases();
+      const alvo = document.getElementById("conteudo-visao");
+
+      if (estado.abaAtiva === "produtos") {
+        const lista = filtrarLista(estado.relatoriosPorTipo.produtos?.lancamentos || [], "produtos");
+        alvo.innerHTML = renderizarProdutos(lista);
+      } else if (estado.abaAtiva === "vendedores") {
+        const lista = filtrarLista(estado.relatoriosPorTipo.vendedores?.lancamentos || [], "vendedores");
+        alvo.innerHTML = renderizarVendedores(lista);
+      } else if (estado.abaAtiva === "inadimplencia") {
+        const lista = filtrarLista(estado.relatoriosPorTipo.inadimplencia?.lancamentos || [], "inadimplencia");
+        alvo.innerHTML = renderizarInadimplencia(lista);
+      } else {
+        alvo.innerHTML = renderizarGeral();
+      }
+    }
+
+    formLogin.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const usuario = document.getElementById("login-usuario").value.trim();
+      const senha = document.getElementById("login-senha").value;
+      try {
+        const resp = await fetch("/api/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ usuario, senha }),
+        });
+        const data = await resp.json();
+        if (!resp.ok || !data.sucesso) {
+          exibirTelaLogin(data.erro || "Falha ao autenticar.");
+          return;
+        }
+        document.getElementById("login-senha").value = "";
+        ocultarTelaLogin();
+        verificarAtualizacaoPastaRede(true);
+      } catch (_) {
+        exibirTelaLogin("Não foi possível comunicar com o servidor.");
+      }
+    });
+
+    document.getElementById("btn-sair").addEventListener("click", async () => {
+      await fetch("/api/logout", { method: "POST" });
+      estado.relatoriosPorTipo = { geral: null, produtos: null, vendedores: null, inadimplencia: null };
+      estado.ultimaAssinaturaSync = null;
+      estado.ultimoArquivoTexto = "Sessão encerrada.";
+      renderizarTudo();
+      exibirTelaLogin();
+    });
+
+    document.getElementById("abas").addEventListener("click", (e) => {
+      const btn = e.target.closest(".aba");
+      if (!btn) return;
+      estado.abaAtiva = btn.dataset.aba;
+      renderizarTudo();
+    });
+
+    document.getElementById("input-busca").addEventListener("input", (e) => {
+      estado.busca = e.target.value;
+      renderizarTudo();
+    });
+
+    document.getElementById("btn-limpar-filtros").addEventListener("click", () => {
+      estado.mesFiltro = "";
+      estado.busca = "";
+      document.getElementById("input-busca").value = "";
+      renderizarTudo();
+    });
+
+    document.getElementById("btn-upload").addEventListener("click", () => {
+      document.getElementById("input-arquivo").click();
+    });
+
+    document.getElementById("input-arquivo").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (file) await enviarArquivoServidor(file);
+      e.target.value = "";
+    });
+
+    document.getElementById("btn-sync-agora").addEventListener("click", () => verificarAtualizacaoPastaRede(true));
+
+    document.getElementById("btn-toggle-sync").addEventListener("click", (e) => {
+      estado.autoSyncAtivo = !estado.autoSyncAtivo;
+      e.target.textContent = `Auto-Sync: ${estado.autoSyncAtivo ? "ON" : "OFF"}`;
+      if (estado.autoSyncAtivo) verificarAtualizacaoPastaRede(true);
+    });
+
+    document.getElementById("btn-limpar").addEventListener("click", () => {
+      estado.relatoriosPorTipo = { geral: null, produtos: null, vendedores: null, inadimplencia: null };
+      estado.ultimaAssinaturaSync = null;
+      estado.ultimoArquivoTexto = "Bases limpas.";
+      renderizarTudo();
+    });
+
+    renderizarTudo();
+    checarSessao();
+    setInterval(() => verificarAtualizacaoPastaRede(false), 15000);
+  </script>
+</body>
+</html>
